@@ -1,0 +1,55 @@
+name: Publish Wappalyzer for n8n
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact version in package.json
+        type: string
+        required: true
+      publish:
+        description: Publish this version to npm with GitHub provenance
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '24.24.0'
+      - name: Check package identity
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          test "$(node -p 'require("./package.json").name')" = 'n8n-nodes-wappalyzer'
+          test "$(node -p 'require("./package.json").version')" = "$VERSION"
+          test "$(node -p 'require("./package.json").repository.url')" = "git+https://github.com/$GITHUB_REPOSITORY.git"
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run lint
+      - run: npm test
+      - name: Check the package contents
+        run: |
+          npm pack --ignore-scripts
+          npm publish ./n8n-nodes-wappalyzer-*.tgz --access public --dry-run --ignore-scripts
+          sha512sum ./n8n-nodes-wappalyzer-*.tgz
+      - name: Publish with npm trusted publishing
+        if: inputs.publish
+        run: npm publish ./n8n-nodes-wappalyzer-*.tgz --provenance --access public --ignore-scripts

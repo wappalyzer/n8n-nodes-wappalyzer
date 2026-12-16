@@ -1,0 +1,57 @@
+{
+  "name": "n8n-nodes-wappalyzer",
+  "version": "1.0.0",
+  "description": "Look up websites, resolve companies, verify emails and follow Wappalyzer Watchlist and lead list events in n8n.",
+  "homepage": "https://www.wappalyzer.com/docs/integrations/n8n",
+  "author": {
+    "name": "Wappalyzer",
+    "email": "hello@wappalyzer.com",
+    "url": "https://www.wappalyzer.com/"
+  },
+  "license": "MIT",
+  "keywords": [
+    "n8n-community-node-package",
+    "wappalyzer",
+    "technologies",
+    "enrichment"
+  ],
+  "scripts": {
+    "build": "n8n-node build",
+    "lint": "n8n-node lint",
+    "test": "npm run build && node --test test.cjs",
+    "prepack": "npm run build"
+  },
+  "files": [
+    "dist"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "strict": true,
+    "credentials": [
+      "dist/credentials/WappalyzerApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/Wappalyzer/Wappalyzer.node.js",
+      "dist/nodes/Wappalyzer/WappalyzerTrigger.node.js"
+    ]
+  },
+  "devDependencies": {
+    "@n8n/node-cli": "1.6.3",
+    "eslint": "9.39.4",
+    "typescript": "5.9.3",
+    "n8n-workflow": "3.6.1"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wappalyzer/n8n-nodes-wappalyzer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/wappalyzer/n8n-nodes-wappalyzer/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
