@@ -4,7 +4,7 @@ Find out which technologies a website uses, match companies to domains and verif
 
 ## Install and connect
 
-1. On a self-hosted n8n instance, install `n8n-nodes-wappalyzer` using the [community node installation guide](https://docs.n8n.io/integrations/community-nodes/installation/). If your instance restricts community nodes, the [HTTP Request guide](https://www.wappalyzer.com/docs/integrations/n8n) covers the same API.
+1. On **n8n Cloud**, search for **Wappalyzer** on the canvas. An instance owner or admin can install the [verified community node](https://www.wappalyzer.com/docs/integrations/n8n#wappalyzer-nodes) for everyone. On **self-hosted n8n**, install `n8n-nodes-wappalyzer` using the [community node installation guide](https://docs.n8n.io/integrations/community-nodes/installation/). If your instance restricts community nodes, the [HTTP Request guide](https://www.wappalyzer.com/docs/integrations/n8n) covers the same API.
 2. In n8n, create a **Wappalyzer API** credential. Try `sandbox_n8n_example` for free examples. The credential test checks your available balance.
 3. Add **Wappalyzer**, choose **Look Up Website**, enter `store.example` and execute the node. The technology list includes Shopify. Use `empty.example` to test a successful lookup with no technologies.
 4. To process real inputs, create a dedicated [API key](https://workspace.wappalyzer.com/settings/api-keys). Set a monthly limit and store the key in n8n credentials. For triggers, enable **Allow workflow events** when creating the key.
@@ -25,6 +25,12 @@ Each result is paired with its input. By default, n8n’s execution, node, run, 
 2. Use an **If** node to check whether the result has a `host`. Route unmatched records to manual review.
 3. Map `{{ $json.host }}` to **Website URL or Domain** on **Look Up Website**.
 4. Save `technologyNames` in your CRM. The `technologies` array contains the individual names and categories.
+
+## Example workflow — qualify Shopify leads
+
+Import [the workflow and sample data](https://github.com/wappalyzer/automation-templates/tree/main/n8n) to score companies from Google Sheets. **Find Company** resolves each domain and **Look Up Website** checks for Shopify. The workflow writes scores back to the sheet and alerts Slack only for **Priority** leads.
+
+Use a test sheet and Slack channel. With `sandbox_n8n_example`, Example Store scores 70 points and sends one real Slack alert. A second run skips the completed row.
 
 ## Triggers
 
